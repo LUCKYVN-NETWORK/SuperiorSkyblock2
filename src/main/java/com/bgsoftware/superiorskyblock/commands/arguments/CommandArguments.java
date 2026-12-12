@@ -79,7 +79,7 @@ public class CommandArguments {
 
     public static IslandArgument getSenderIsland(SuperiorSkyblockPlugin plugin, CommandSender sender) {
         SuperiorPlayer superiorPlayer = plugin.getPlayers().getSuperiorPlayer(sender);
-        Island island = superiorPlayer.getIsland();
+        Island island = com.bgsoftware.superiorskyblock.core.SelectedIslandContext.getSelectedIsland(plugin, superiorPlayer);
 
         if (island == null)
             Message.INVALID_ISLAND.send(superiorPlayer);

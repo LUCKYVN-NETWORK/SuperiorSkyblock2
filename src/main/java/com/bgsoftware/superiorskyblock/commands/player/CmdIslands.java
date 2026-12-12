@@ -39,7 +39,7 @@ public class CmdIslands implements ISuperiorCommand {
 
     @Override
     public int getMaxArgs() {
-        return 1;
+        return 2;
     }
 
     @Override
@@ -50,6 +50,10 @@ public class CmdIslands implements ISuperiorCommand {
     @Override
     public void execute(SuperiorSkyblockPlugin plugin, CommandSender sender, String[] args) {
         SuperiorPlayer superiorPlayer = plugin.getPlayers().getSuperiorPlayer(sender);
+        if (args.length == 2 && ("manage".equalsIgnoreCase(args[1]) || "switch".equalsIgnoreCase(args[1]))) {
+            PlayerIslandsMenu.openForAction(superiorPlayer, "menu", new String[]{"menu"}, "&8Đổi đảo đang quản lý");
+            return;
+        }
         PlayerIslandsMenu.open(superiorPlayer);
     }
 

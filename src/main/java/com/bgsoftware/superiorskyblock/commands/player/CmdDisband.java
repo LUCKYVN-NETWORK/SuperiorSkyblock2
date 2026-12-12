@@ -67,6 +67,11 @@ public class CmdDisband implements IPermissibleCommand {
 
     @Override
     public void execute(SuperiorSkyblockPlugin plugin, SuperiorPlayer superiorPlayer, Island island, String[] args) {
+        if (!island.equals(superiorPlayer.getIsland())) {
+            Message.NO_DISBAND_PERMISSION.send(superiorPlayer);
+            return;
+        }
+
         if (!superiorPlayer.hasDisbands() && plugin.getSettings().getDisbandCount() >= 0) {
             Message.NO_MORE_DISBANDS.send(superiorPlayer);
             return;

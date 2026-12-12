@@ -48,6 +48,61 @@ public class CommandsManagerImpl extends Manager implements CommandsManager {
 
     private static Set<String> DANGEROUS_COMMANDS_CACHE;
 
+    private static final Set<String> MULTI_ISLAND_PROMPT_COMMANDS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+            "settings",
+            "permissions", "perms", "setpermission", "setperm",
+            "biome",
+            "upgrades", "upgrade",
+            "bank",
+            "members", "team",
+            "visitors",
+            "counts",
+            "open", "close", "lock", "unlock",
+            "tc", "teamchat",
+            "coops",
+            "bans",
+            "level", "points",
+            "milestones", "milestone"
+    )));
+
+    private static final Map<String, String> MULTI_ISLAND_ACTION_TITLES;
+
+    static {
+        Map<String, String> titles = new HashMap<>();
+        titles.put("settings", "&8Chọn đảo → Cài đặt đảo");
+        titles.put("permissions", "&8Chọn đảo → Phân quyền");
+        titles.put("perms", "&8Chọn đảo → Phân quyền");
+        titles.put("setpermission", "&8Chọn đảo → Phân quyền");
+        titles.put("setperm", "&8Chọn đảo → Phân quyền");
+        titles.put("biome", "&8Chọn đảo → Quần xã");
+        titles.put("upgrades", "&8Chọn đảo → Nâng cấp đảo");
+        titles.put("upgrade", "&8Chọn đảo → Nâng cấp đảo");
+        titles.put("bank", "&8Chọn đảo → Ngân hàng đảo");
+        titles.put("members", "&8Chọn đảo → Thành viên");
+        titles.put("team", "&8Chọn đảo → Thành viên");
+        titles.put("visitors", "&8Chọn đảo → Khách thăm");
+        titles.put("counts", "&8Chọn đảo → Thống kê khối");
+        titles.put("level", "&8Chọn đảo → Cấp độ đảo");
+        titles.put("points", "&8Chọn đảo → Cấp độ đảo");
+        titles.put("milestones", "&8Chọn đảo → Milestones");
+        titles.put("milestone", "&8Chọn đảo → Milestones");
+        MULTI_ISLAND_ACTION_TITLES = Collections.unmodifiableMap(titles);
+    }
+
+    private static String resolveActionTitle(String subCommand) {
+        String title = MULTI_ISLAND_ACTION_TITLES.get(subCommand);
+        return title != null ? title : "&8Chọn đảo để thao tác";
+    }
+
+    public void executeSelectedSubCommand(Player player, String[] subArgs) {
+        if (player == null || !player.isOnline() || subArgs == null || subArgs.length == 0 || this.pluginCommand == null)
+            return;
+        String[] fullArgs = new String[subArgs.length + 1];
+        fullArgs[0] = "_selected";
+        System.arraycopy(subArgs, 0, fullArgs, 1, subArgs.length);
+        this.pluginCommand.execute(player, this.label == null ? "is" : this.label, fullArgs);
+    }
+
     private final Map<UUID, Map<String, Long>> commandsCooldown = new HashMap<>();
     private final Map<String, Cache<UUID, DangerousCommandRequest>> dangerousCommandsRequests = new HashMap<>();
 
@@ -374,7 +429,35 @@ public class CommandsManagerImpl extends Manager implements CommandsManager {
             String executedSubCommand;
 
             if (args.length > 0) {
+                boolean bypassSelector = false;
+                if ("_selected".equalsIgnoreCase(args[0])) {
+                    if (args.length < 2)
+                        return false;
+                    args = Arrays.copyOfRange(args, 1, args.length);
+                    bypassSelector = true;
+                }
+
                 executedSubCommand = args[0];
+
+                if (sender instanceof Player && !bypassSelector) {
+                    String subLower = executedSubCommand.toLowerCase(Locale.ENGLISH);
+                    boolean isMultiIslandCmd = MULTI_ISLAND_PROMPT_COMMANDS.contains(subLower);
+                    if (isMultiIslandCmd && ("counts".equals(subLower) || "team".equals(subLower)) && args.length > 1) {
+                        isMultiIslandCmd = false;
+                    }
+                    if (isMultiIslandCmd) {
+                        SuperiorPlayer sp = plugin.getPlayers().getSuperiorPlayer(sender);
+                        int total = com.bgsoftware.superiorskyblock.core.SelectedIslandContext.getTotalIslandsCount(sp);
+                        if (total >= 2) {
+                            com.bgsoftware.superiorskyblock.core.menu.impl.internal.PlayerIslandsMenu.openForAction(
+                                    sp, subLower, args, resolveActionTitle(subLower));
+                            return false;
+                        } else if (total == 1) {
+                            com.bgsoftware.superiorskyblock.core.SelectedIslandContext.setSelectedIsland(
+                                    plugin, sp, com.bgsoftware.superiorskyblock.core.SelectedIslandContext.getSelectedIsland(plugin, sp));
+                        }
+                    }
+                }
 
                 Log.debug(Debug.EXECUTE_COMMAND, sender.getName(), executedSubCommand);
 
@@ -447,19 +530,19 @@ public class CommandsManagerImpl extends Manager implements CommandsManager {
                 SuperiorPlayer superiorPlayer = plugin.getPlayers().getSuperiorPlayer(sender);
 
                 if (superiorPlayer != null) {
-                    String subCommandToExecute;
+                    int total = com.bgsoftware.superiorskyblock.core.SelectedIslandContext.getTotalIslandsCount(superiorPlayer);
 
-                    if (!superiorPlayer.hasIsland()) {
-                        if (!superiorPlayer.getCoopIslands().isEmpty())
-                            subCommandToExecute = "islands";
-                        else
-                            subCommandToExecute = "create";
-                    } else if (superiorPlayer.hasToggledPanel())
-                        subCommandToExecute = "panel";
-                    else
-                        subCommandToExecute = "tp";
-
-                    dispatchSubCommand(sender, subCommandToExecute);
+                    if (total == 0) {
+                        dispatchSubCommand(sender, "create");
+                    } else if (total == 1) {
+                        com.bgsoftware.superiorskyblock.api.island.Island only =
+                                com.bgsoftware.superiorskyblock.core.SelectedIslandContext.getSelectedIsland(plugin, superiorPlayer);
+                        com.bgsoftware.superiorskyblock.core.SelectedIslandContext.setSelectedIsland(plugin, superiorPlayer, only);
+                        com.bgsoftware.superiorskyblock.core.SelectedIslandContext.openDeluxeIslandMenu(plugin, (Player) sender);
+                    } else {
+                        com.bgsoftware.superiorskyblock.core.menu.impl.internal.PlayerIslandsMenu.openForAction(
+                                superiorPlayer, "menu", new String[]{"menu"}, "&8Chọn đảo để quản lý");
+                    }
                     return false;
                 }
             }

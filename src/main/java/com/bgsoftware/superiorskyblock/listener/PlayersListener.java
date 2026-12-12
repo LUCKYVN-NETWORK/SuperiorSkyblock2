@@ -185,6 +185,7 @@ public class PlayersListener extends AbstractGameEventListener {
         plugin.getCommands().cancelDangerousRequests(player.getUniqueId());
 
         SuperiorPlayer superiorPlayer = plugin.getPlayers().getSuperiorPlayer(player);
+        com.bgsoftware.superiorskyblock.core.SelectedIslandContext.clear(plugin, superiorPlayer);
 
         if (superiorPlayer instanceof SuperiorNPCPlayer) {
             ((SuperiorNPCPlayer) superiorPlayer).release();

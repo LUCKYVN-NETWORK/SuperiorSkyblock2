@@ -8,7 +8,9 @@ import com.bgsoftware.superiorskyblock.api.player.algorithm.PlayerTeleportAlgori
 import com.bgsoftware.superiorskyblock.api.service.placeholders.PlaceholdersService;
 import com.bgsoftware.superiorskyblock.api.world.Dimension;
 import com.bgsoftware.superiorskyblock.api.wrappers.SuperiorPlayer;
+import com.bgsoftware.superiorskyblock.commands.CommandsManagerImpl;
 import com.bgsoftware.superiorskyblock.core.Materials;
+import com.bgsoftware.superiorskyblock.core.SelectedIslandContext;
 import com.bgsoftware.superiorskyblock.core.events.plugin.PluginEventsFactory;
 import com.bgsoftware.superiorskyblock.core.formatting.Formatters;
 import com.bgsoftware.superiorskyblock.core.itemstack.ItemBuilder;
@@ -53,7 +55,15 @@ public class PlayerIslandsMenu implements InventoryHolder {
 
     private static final SuperiorSkyblockPlugin plugin = SuperiorSkyblockPlugin.getPlugin();
 
+    public enum Mode {
+        TELEPORT,
+        SELECT_ACTION
+    }
+
     private final SuperiorPlayer viewer;
+    private final Mode mode;
+    private final String pendingAction;
+    private final String[] pendingArgs;
     private final Inventory inventory;
     private final Map<Integer, SlotAction> slotActions = new HashMap<>();
     private int page;
@@ -74,14 +84,21 @@ public class PlayerIslandsMenu implements InventoryHolder {
     }
 
     public PlayerIslandsMenu(SuperiorPlayer viewer) {
-        this(viewer, 0);
+        this(viewer, 0, Mode.TELEPORT, null, null, "&8Quản lý & Chọn đảo");
     }
 
     public PlayerIslandsMenu(SuperiorPlayer viewer, int page) {
+        this(viewer, page, Mode.TELEPORT, null, null, "&8Quản lý & Chọn đảo");
+    }
+
+    public PlayerIslandsMenu(SuperiorPlayer viewer, int page, Mode mode, String pendingAction, String[] pendingArgs, String title) {
         this.viewer = viewer;
         this.page = Math.max(0, page);
+        this.mode = mode == null ? Mode.TELEPORT : mode;
+        this.pendingAction = pendingAction;
+        this.pendingArgs = pendingArgs == null ? null : Arrays.copyOf(pendingArgs, pendingArgs.length);
         this.inventory = plugin.getProviders().getUIProvider().createInventory(
-                this, INVENTORY_SIZE, color("&8Quản lý & Chọn đảo"));
+                this, INVENTORY_SIZE, color(title == null ? "&8Quản lý & Chọn đảo" : title));
         populate();
     }
 
@@ -94,6 +111,15 @@ public class PlayerIslandsMenu implements InventoryHolder {
             return;
         superiorPlayer.runIfOnline(player -> {
             PlayerIslandsMenu menu = new PlayerIslandsMenu(superiorPlayer, page);
+            player.openInventory(menu.getInventory());
+        });
+    }
+
+    public static void openForAction(SuperiorPlayer superiorPlayer, String action, String[] rawArgs, String title) {
+        if (superiorPlayer == null)
+            return;
+        superiorPlayer.runIfOnline(player -> {
+            PlayerIslandsMenu menu = new PlayerIslandsMenu(superiorPlayer, 0, Mode.SELECT_ACTION, action, rawArgs, title);
             player.openInventory(menu.getInventory());
         });
     }
@@ -262,8 +288,16 @@ public class PlayerIslandsMenu implements InventoryHolder {
         lore.add(color("&7◆ &eTạo cách đây: &f" + createdAgo));
         lore.add(color("&7◆ &eTrạng thái: " + status));
         lore.add("");
-        lore.add(color("&a➜ &eChuột trái: &fDịch chuyển"));
-        lore.add(color("&7➜ &eChuột phải: &fQuản lý"));
+        if (this.mode == Mode.SELECT_ACTION) {
+            String leftLabel = "menu".equalsIgnoreCase(this.pendingAction)
+                    ? "Mở quản lý đảo này"
+                    : "Chọn đảo này để mở";
+            lore.add(color("&a➜ &eChuột trái: &f" + leftLabel));
+            lore.add(color("&7➜ &eChuột phải: &fDịch chuyển nhanh"));
+        } else {
+            lore.add(color("&a➜ &eChuột trái: &fDịch chuyển"));
+            lore.add(color("&7➜ &eChuột phải: &fQuản lý"));
+        }
         lore.add(color("&7➜ &eShift + Chuột trái: &f" + (action.isPinned ? "Bỏ ghim" : "Ghim")));
         if (!action.isOwnIsland) {
             lore.add(color("&c➜ &eShift + Chuột phải: &fRời đảo Co-op"));
@@ -392,18 +426,41 @@ public class PlayerIslandsMenu implements InventoryHolder {
             return;
         }
 
-        // Right Click -> Manage island
-        if (click == ClickType.RIGHT) {
+        if (this.mode == Mode.SELECT_ACTION) {
+            // Right Click in SELECT_ACTION mode -> Quick Teleport
+            if (click == ClickType.RIGHT) {
+                teleportToSelectedIsland(player, targetIsland);
+                return;
+            }
+            // Left Click in SELECT_ACTION mode -> Select island and execute requested action/menu
+            SelectedIslandContext.setSelectedIsland(plugin, viewer, targetIsland);
             player.closeInventory();
-            if (action.isOwnIsland && Bukkit.getPluginManager().isPluginEnabled("DeluxeMenus")) {
-                player.performCommand("is");
+            if ("menu".equalsIgnoreCase(this.pendingAction) || this.pendingArgs == null || this.pendingArgs.length == 0) {
+                SelectedIslandContext.openDeluxeIslandMenu(plugin, player);
             } else {
-                plugin.getMenus().openControlPanel(viewer, MenuViewWrapper.fromView(viewer.getOpenedView()), targetIsland);
+                final String[] argsToRun = Arrays.copyOf(this.pendingArgs, this.pendingArgs.length);
+                Bukkit.getScheduler().runTask(plugin, () -> {
+                    if (player.isOnline() && plugin.getCommands() instanceof CommandsManagerImpl) {
+                        ((CommandsManagerImpl) plugin.getCommands()).executeSelectedSubCommand(player, argsToRun);
+                    }
+                });
             }
             return;
         }
 
-        // Left Click -> Teleport to island home
+        // Right Click in TELEPORT mode -> Select island and open unified DeluxeMenus island menu
+        if (click == ClickType.RIGHT) {
+            SelectedIslandContext.setSelectedIsland(plugin, viewer, targetIsland);
+            player.closeInventory();
+            SelectedIslandContext.openDeluxeIslandMenu(plugin, player);
+            return;
+        }
+
+        // Left Click in TELEPORT mode -> Teleport to island home
+        teleportToSelectedIsland(player, targetIsland);
+    }
+
+    private void teleportToSelectedIsland(Player player, Island targetIsland) {
         if (targetIsland.isLocked() && !targetIsland.hasPermission(viewer, IslandPrivileges.CLOSE_BYPASS)) {
             player.closeInventory();
             Message.NO_CLOSE_BYPASS.send(viewer);

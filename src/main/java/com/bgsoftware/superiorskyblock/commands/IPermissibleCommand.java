@@ -30,7 +30,7 @@ public interface IPermissibleCommand extends ISuperiorCommand {
 
             superiorPlayer = arguments.getSuperiorPlayer();
 
-            if (!superiorPlayer.hasPermission(getPrivilege())) {
+            if (!island.hasPermission(superiorPlayer, getPrivilege())) {
                 getPermissionLackMessage().send(superiorPlayer, island.getRequiredPlayerRole(getPrivilege()));
                 return;
             }
@@ -46,10 +46,10 @@ public interface IPermissibleCommand extends ISuperiorCommand {
 
         if (!canBeExecutedByConsole() || sender instanceof Player) {
             superiorPlayer = plugin.getPlayers().getSuperiorPlayer(sender);
-            island = superiorPlayer.getIsland();
+            island = com.bgsoftware.superiorskyblock.core.SelectedIslandContext.getSelectedIsland(plugin, superiorPlayer);
         }
 
-        return superiorPlayer == null || (island != null && superiorPlayer.hasPermission(getPrivilege())) ?
+        return superiorPlayer == null || (island != null && island.hasPermission(superiorPlayer, getPrivilege())) ?
                 tabComplete(plugin, superiorPlayer, island, args) : Collections.emptyList();
     }
 

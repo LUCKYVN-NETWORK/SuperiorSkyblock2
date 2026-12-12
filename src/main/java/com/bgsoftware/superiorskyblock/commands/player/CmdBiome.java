@@ -107,7 +107,7 @@ public class CmdBiome implements IPermissibleCommand {
             return;
         }
 
-        plugin.getMenus().openBiomes(superiorPlayer, MenuViewWrapper.fromView(superiorPlayer.getOpenedView()), superiorPlayer.getIsland(), dimension);
+        plugin.getMenus().openBiomes(superiorPlayer, MenuViewWrapper.fromView(superiorPlayer.getOpenedView()), island, dimension);
     }
 
     @Override

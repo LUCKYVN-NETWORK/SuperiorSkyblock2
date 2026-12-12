@@ -63,6 +63,11 @@ public class CmdTransfer implements ISuperiorCommand {
             return;
 
         SuperiorPlayer superiorPlayer = arguments.getSuperiorPlayer();
+        if (!island.equals(superiorPlayer.getIsland())) {
+            Message.NO_TRANSFER_PERMISSION.send(superiorPlayer);
+            return;
+        }
+
         SuperiorPlayer targetPlayer = CommandArguments.getPlayer(plugin, superiorPlayer, args[1]);
 
         if (targetPlayer == null)

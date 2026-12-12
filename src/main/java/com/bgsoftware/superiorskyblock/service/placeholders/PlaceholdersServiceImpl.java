@@ -111,6 +111,40 @@ public class PlaceholdersServiceImpl implements PlaceholdersService, IService {
                             superiorPlayer.getCoopIslands().size() + "")
                     .put("total_islands", superiorPlayer ->
                             ((superiorPlayer.hasIsland() ? 1 : 0) + superiorPlayer.getCoopIslands().size()) + "")
+                    .put("selected_island_uuid", superiorPlayer -> {
+                        Island selected = com.bgsoftware.superiorskyblock.core.SelectedIslandContext.getSelectedIsland(plugin, superiorPlayer);
+                        return selected != null ? selected.getUniqueId().toString() : "";
+                    })
+                    .put("selected_island_is_coop", superiorPlayer -> {
+                        Island selected = com.bgsoftware.superiorskyblock.core.SelectedIslandContext.getSelectedIsland(plugin, superiorPlayer);
+                        return com.bgsoftware.superiorskyblock.core.SelectedIslandContext.isCoopOnly(selected, superiorPlayer) ? "Yes" : "No";
+                    })
+                    .put("selected_island_owner", superiorPlayer -> {
+                        Island selected = com.bgsoftware.superiorskyblock.core.SelectedIslandContext.getSelectedIsland(plugin, superiorPlayer);
+                        return selected != null && selected.getOwner() != null ? selected.getOwner().getName() : "";
+                    })
+                    .put("selected_island_display_name", superiorPlayer -> {
+                        Island selected = com.bgsoftware.superiorskyblock.core.SelectedIslandContext.getSelectedIsland(plugin, superiorPlayer);
+                        if (selected == null)
+                            return "";
+                        if (selected.getName() != null && !selected.getName().isEmpty()) {
+                            String stripped = Formatters.STRIP_COLOR_FORMATTER.format(selected.getName());
+                            if (!stripped.isEmpty())
+                                return stripped;
+                        }
+                        SuperiorPlayer owner = selected.getOwner();
+                        return owner == null ? "Đảo" : "Đảo của " + owner.getName();
+                    })
+                    .put("selected_island_role", superiorPlayer -> {
+                        Island selected = com.bgsoftware.superiorskyblock.core.SelectedIslandContext.getSelectedIsland(plugin, superiorPlayer);
+                        if (selected == null)
+                            return "N/A";
+                        if (com.bgsoftware.superiorskyblock.core.SelectedIslandContext.isCoopOnly(selected, superiorPlayer))
+                            return "Co-op";
+                        if (selected.getOwner() != null && selected.getOwner().equals(superiorPlayer))
+                            return "Chủ đảo";
+                        return superiorPlayer.getPlayerRole() == null ? "Thành viên" : superiorPlayer.getPlayerRole().getDisplayName();
+                    })
                     .put("disbands", superiorPlayer ->
                             superiorPlayer.getDisbands() + "")
                     .put("fly", superiorPlayer ->
@@ -466,20 +500,26 @@ public class PlaceholdersServiceImpl implements PlaceholdersService, IService {
             } else if ((matcher = ISLAND_PLACEHOLDER_PATTERN.matcher(placeholder)).matches()) {
                 String subPlaceholder = matcher.group(1).toLowerCase(Locale.ENGLISH);
                 Island island;
-                boolean isLocationPlaceholder = false;
+                String targetPlaceholder = placeholder;
+                String targetSubPlaceholder = subPlaceholder;
                 if (superiorPlayer == null) {
                     island = null;
                 } else if (subPlaceholder.startsWith("location_")) {
-                    isLocationPlaceholder = true;
                     try (ObjectsPools.Wrapper<Location> wrapper = ObjectsPools.LOCATION.obtain()) {
                         island = plugin.getGrid().getIslandAt(superiorPlayer.getLocation(wrapper.getHandle()));
                     }
+                    targetPlaceholder = placeholder.substring(9);
+                    targetSubPlaceholder = subPlaceholder.substring(9);
+                } else if (subPlaceholder.startsWith("selected_")) {
+                    island = com.bgsoftware.superiorskyblock.core.SelectedIslandContext.getSelectedIsland(plugin, superiorPlayer);
+                    targetSubPlaceholder = subPlaceholder.substring(9);
+                    targetPlaceholder = "island_" + targetSubPlaceholder;
                 } else {
                     island = superiorPlayer.getIsland();
                 }
                 placeholderResult = parsePlaceholdersForIsland(island, superiorPlayer,
-                        isLocationPlaceholder ? placeholder.substring(9) : placeholder,
-                        isLocationPlaceholder ? subPlaceholder.substring(9) : subPlaceholder);
+                        targetPlaceholder,
+                        targetSubPlaceholder);
             }
         }
 
