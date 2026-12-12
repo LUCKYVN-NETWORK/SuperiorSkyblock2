@@ -73,18 +73,22 @@ public class CmdTeleport implements ISuperiorCommand {
                 return;
             }
         } else {
-            island = superiorPlayer.getIsland();
-            if (island == null) {
-                List<Island> coopIslands = superiorPlayer.getCoopIslands();
-                if (coopIslands.size() == 1) {
-                    island = coopIslands.get(0);
-                } else if (coopIslands.size() > 1) {
-                    PlayerIslandsMenu.open(superiorPlayer);
-                    return;
-                } else {
-                    Message.INVALID_ISLAND.send(superiorPlayer);
-                    return;
-                }
+            Island ownIsland = superiorPlayer.getIsland();
+            List<Island> coopIslands = superiorPlayer.getCoopIslands();
+            int totalIslands = (ownIsland != null ? 1 : 0) + coopIslands.size();
+
+            if (totalIslands >= 2) {
+                PlayerIslandsMenu.open(superiorPlayer);
+                return;
+            }
+
+            if (ownIsland != null) {
+                island = ownIsland;
+            } else if (coopIslands.size() == 1) {
+                island = coopIslands.get(0);
+            } else {
+                Message.INVALID_ISLAND.send(superiorPlayer);
+                return;
             }
         }
 
