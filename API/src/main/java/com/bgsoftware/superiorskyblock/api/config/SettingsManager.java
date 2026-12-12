@@ -741,6 +741,30 @@ public interface SettingsManager {
     boolean isAutoUncoopWhenAlone();
 
     /**
+     * Whether co-op memberships are persisted across player disconnects and server restarts.
+     * Config-path: persistent-coops
+     */
+    default boolean isPersistentCoops() {
+        return false;
+    }
+
+    /**
+     * Maximum number of extra co-op islands a player can join at the same time (-1 for unlimited).
+     * Config-path: max-coop-islands
+     */
+    default int getMaxCoopIslands() {
+        return -1;
+    }
+
+    /**
+     * Whether accepting an island invite while already belonging to an island joins the invited island as a persistent co-op.
+     * Config-path: allow-invite-as-coop
+     */
+    default boolean isAllowInviteAsCoop() {
+        return false;
+    }
+
+    /**
      * Get the way to sort members in the top islands menu.
      * Config-path: island-top-members-sorting
      */

@@ -82,6 +82,9 @@ public class SQLDatabaseLoader extends MachineStateDatabaseLoader {
         DBSession.createIndex("islands_members_index", "islands_members",
                 "island", "player");
 
+        DBSession.createIndex("islands_coops_index", "islands_coops",
+                "island", "player");
+
         DBSession.createIndex("islands_missions_index", "islands_missions",
                 "island", "name");
 

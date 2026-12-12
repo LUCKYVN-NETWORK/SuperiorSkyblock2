@@ -75,6 +75,11 @@ public class CmdInvite implements IPermissibleCommand {
             return;
         }
 
+        if (island.isCoop(targetPlayer)) {
+            Message.PLAYER_ALREADY_COOP.send(superiorPlayer);
+            return;
+        }
+
         if (island.isBanned(targetPlayer)) {
             Message.INVITE_BANNED_PLAYER.send(superiorPlayer);
             return;
@@ -87,10 +92,28 @@ public class CmdInvite implements IPermissibleCommand {
             announcementMessage = Message.REVOKE_INVITE_ANNOUNCEMENT;
             Message.GOT_REVOKED.send(targetPlayer, superiorPlayer.getName());
         } else {
-            int teamLimit = island.getTeamLimit();
-            if (teamLimit >= 0 && island.getIslandMembers(true).size() >= teamLimit) {
-                Message.INVITE_TO_FULL_ISLAND.send(superiorPlayer);
-                return;
+            boolean willJoinAsCoop = targetPlayer.hasIsland()
+                    && plugin.getSettings().isCoopMembers()
+                    && plugin.getSettings().isAllowInviteAsCoop();
+
+            if (willJoinAsCoop) {
+                int coopLimit = island.getCoopLimit();
+                if (coopLimit >= 0 && island.getCoopPlayers().size() >= coopLimit) {
+                    Message.COOP_LIMIT_EXCEED.send(superiorPlayer);
+                    return;
+                }
+                int maxCoopIslands = plugin.getSettings().getMaxCoopIslands();
+                if (maxCoopIslands >= 0 && targetPlayer.getCoopIslands().size() >= maxCoopIslands) {
+                    Message.CUSTOM.send(superiorPlayer, "&cNgười chơi &e" + targetPlayer.getName()
+                            + " &cđã đạt giới hạn số đảo Co-op tối đa (&e" + maxCoopIslands + "&c).", true);
+                    return;
+                }
+            } else {
+                int teamLimit = island.getTeamLimit();
+                if (teamLimit >= 0 && island.getIslandMembers(true).size() >= teamLimit) {
+                    Message.INVITE_TO_FULL_ISLAND.send(superiorPlayer);
+                    return;
+                }
             }
 
             if (!PluginEventsFactory.callIslandInviteEvent(island, superiorPlayer, targetPlayer))

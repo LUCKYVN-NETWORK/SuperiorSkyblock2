@@ -399,6 +399,18 @@ public class GlobalSection extends SettingsContainerHolder {
         return getContainer().autoUncoopWhenAlone;
     }
 
+    public boolean isPersistentCoops() {
+        return getContainer().persistentCoops;
+    }
+
+    public int getMaxCoopIslands() {
+        return getContainer().maxCoopIslands;
+    }
+
+    public boolean isAllowInviteAsCoop() {
+        return getContainer().allowInviteAsCoop;
+    }
+
     public TopIslandMembersSorting getTopIslandMembersSorting() {
         return getContainer().islandTopMembersSorting;
     }

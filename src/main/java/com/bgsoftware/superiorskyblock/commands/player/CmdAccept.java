@@ -77,7 +77,47 @@ public class CmdAccept implements ISuperiorCommand {
         }
 
         if (superiorPlayer.getIsland() != null) {
-            Message.JOIN_WHILE_IN_ISLAND.send(superiorPlayer);
+            if (!plugin.getSettings().isCoopMembers() || !plugin.getSettings().isAllowInviteAsCoop()) {
+                Message.JOIN_WHILE_IN_ISLAND.send(superiorPlayer);
+                return;
+            }
+
+            if (island.isCoop(superiorPlayer)) {
+                island.revokeInvite(superiorPlayer);
+                Message.PLAYER_ALREADY_COOP.send(superiorPlayer);
+                return;
+            }
+
+            int coopLimit = island.getCoopLimit();
+            if (coopLimit >= 0 && island.getCoopPlayers().size() >= coopLimit) {
+                Message.COOP_LIMIT_EXCEED.send(superiorPlayer);
+                island.revokeInvite(superiorPlayer);
+                return;
+            }
+
+            int maxCoopIslands = plugin.getSettings().getMaxCoopIslands();
+            if (maxCoopIslands >= 0 && superiorPlayer.getCoopIslands().size() >= maxCoopIslands) {
+                Message.CUSTOM.send(superiorPlayer, "&cBạn đã đạt giới hạn tối đa &e" + maxCoopIslands
+                        + " &cđảo Co-op. Hãy dùng &e/is islands &cđể rời đảo cũ trước.", true);
+                return;
+            }
+
+            if (!PluginEventsFactory.callIslandCoopPlayerEvent(island, island.getOwner(), superiorPlayer))
+                return;
+
+            island.revokeInvite(superiorPlayer);
+            island.addCoop(superiorPlayer);
+
+            SuperiorPlayer owner = island.getOwner();
+            String ownerName = owner == null ? "N/A" : owner.getName();
+            IslandUtils.sendMessage(island, Message.COOP_ANNOUNCEMENT, Collections.emptyList(), ownerName, superiorPlayer.getName());
+
+            if (island.getName().isEmpty())
+                Message.JOINED_ISLAND_AS_COOP.send(superiorPlayer, ownerName);
+            else
+                Message.JOINED_ISLAND_AS_COOP_NAME.send(superiorPlayer, island.getName());
+
+            Message.CUSTOM.send(superiorPlayer, "&aBạn vẫn giữ nguyên đảo riêng của mình! Dùng &e/is islands &ahoặc &e/is go " + ownerName + " &ađể chuyển qua lại giữa các đảo.", true);
             return;
         }
 

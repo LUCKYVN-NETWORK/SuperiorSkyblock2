@@ -676,6 +676,21 @@ public class SettingsManagerImpl extends Manager implements SettingsManager {
     }
 
     @Override
+    public boolean isPersistentCoops() {
+        return this.global.isPersistentCoops();
+    }
+
+    @Override
+    public int getMaxCoopIslands() {
+        return this.global.getMaxCoopIslands();
+    }
+
+    @Override
+    public boolean isAllowInviteAsCoop() {
+        return this.global.isAllowInviteAsCoop();
+    }
+
+    @Override
     public TopIslandMembersSorting getTopIslandMembersSorting() {
         return this.global.getTopIslandMembersSorting();
     }

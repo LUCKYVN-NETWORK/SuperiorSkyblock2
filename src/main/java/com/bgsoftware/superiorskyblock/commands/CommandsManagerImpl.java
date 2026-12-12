@@ -449,9 +449,12 @@ public class CommandsManagerImpl extends Manager implements CommandsManager {
                 if (superiorPlayer != null) {
                     String subCommandToExecute;
 
-                    if (!superiorPlayer.hasIsland())
-                        subCommandToExecute = "create";
-                    else if (superiorPlayer.hasToggledPanel())
+                    if (!superiorPlayer.hasIsland()) {
+                        if (!superiorPlayer.getCoopIslands().isEmpty())
+                            subCommandToExecute = "islands";
+                        else
+                            subCommandToExecute = "create";
+                    } else if (superiorPlayer.hasToggledPanel())
                         subCommandToExecute = "panel";
                     else
                         subCommandToExecute = "tp";

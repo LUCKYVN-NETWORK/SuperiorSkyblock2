@@ -314,6 +314,17 @@ public class SIsland implements Island {
             members.forEach(member -> member.setIsland(this));
         });
         this.bannedPlayers.addAll(builder.bannedPlayers);
+        if (plugin.getSettings().isCoopMembers() && !builder.coopPlayers.isEmpty()) {
+            for (SuperiorPlayer coopPlayer : builder.coopPlayers) {
+                if (coopPlayer == null || coopPlayer.equals(this.owner)
+                        || isMember(coopPlayer) || this.bannedPlayers.contains(coopPlayer)) {
+                    continue;
+                }
+                if (this.coopPlayers.add(coopPlayer)) {
+                    coopPlayer.addCoop(this);
+                }
+            }
+        }
         this.playerPermissions.putAll(builder.playerPermissions);
         this.playerPermissions.values().forEach(permissionNode -> permissionNode.setIsland(this));
         this.rolePermissions.putAll(builder.rolePermissions);
@@ -709,6 +720,9 @@ public class SIsland implements Island {
         if (isMember(superiorPlayer))
             removeMember(superiorPlayer, MemberRemoveReason.KICK);
 
+        if (isCoop(superiorPlayer))
+            removeCoop(superiorPlayer);
+
         plugin.getMenus().refreshIslandBannedPlayers(this);
 
         superiorPlayer.runIfOnline(player -> {
@@ -756,6 +770,9 @@ public class SIsland implements Island {
             return;
 
         superiorPlayer.addCoop(this);
+        if (plugin.getSettings().isPersistentCoops()) {
+            IslandsDatabaseBridge.addCoopPlayer(this, superiorPlayer, System.currentTimeMillis() / 1000L);
+        }
         plugin.getMenus().refreshCoops(this);
     }
 
@@ -772,6 +789,7 @@ public class SIsland implements Island {
             return;
 
         superiorPlayer.removeCoop(this);
+        IslandsDatabaseBridge.removeCoopPlayer(this, superiorPlayer);
 
         superiorPlayer.runIfOnline(player -> {
             try (ObjectsPools.Wrapper<Location> wrapper = ObjectsPools.LOCATION.obtain()) {
@@ -1770,6 +1788,7 @@ public class SIsland implements Island {
 
         invitedPlayers.forEach(invitedPlayer -> invitedPlayer.removeInvite(this));
         coopPlayers.forEach(coopPlayer -> coopPlayer.removeCoop(this));
+        coopPlayers.clear();
 
         if (BuiltinModules.BANK.getConfiguration().hasDisbandRefund()) {
             BigDecimal disbandRefund = BuiltinModules.BANK.getConfiguration().getDisbandRefund();

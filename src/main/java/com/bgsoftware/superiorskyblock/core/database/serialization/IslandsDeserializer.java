@@ -83,6 +83,35 @@ public class IslandsDeserializer {
         });
     }
 
+    public static void deserializeCoops(DatabaseBridge databaseBridge, DatabaseCache<Island.Builder> databaseCache) {
+        databaseBridge.loadAllObjects("islands_coops", coopsRow -> {
+            DatabaseResult coops = new DatabaseResult(coopsRow);
+
+            Optional<UUID> uuid = coops.getUUID("island");
+            if (!uuid.isPresent()) {
+                Log.warn("Cannot load island coops for null islands, skipping...");
+                return;
+            }
+
+            Optional<UUID> playerUUID = coops.getUUID("player");
+            if (!playerUUID.isPresent()) {
+                Log.warn("Cannot load island coops with invalid uuids for ", uuid.get(), ", skipping...");
+                return;
+            }
+
+            SuperiorPlayer superiorPlayer = plugin.getPlayers().getSuperiorPlayer(playerUUID.get(), false);
+            if (superiorPlayer == null) {
+                Log.warn("Cannot load island coop with unrecognized uuid: " + playerUUID.get() + ", skipping...");
+                return;
+            }
+
+            Island.Builder builder = lookupIsland(databaseCache, uuid.get(), "islands_coops");
+            if (builder instanceof IslandBuilderImpl) {
+                ((IslandBuilderImpl) builder).addCoopPlayer(superiorPlayer);
+            }
+        });
+    }
+
     public static void deserializeBanned(DatabaseBridge databaseBridge, DatabaseCache<Island.Builder> databaseCache) {
         databaseBridge.loadAllObjects("islands_bans", bansRow -> {
             DatabaseResult bans = new DatabaseResult(bansRow);

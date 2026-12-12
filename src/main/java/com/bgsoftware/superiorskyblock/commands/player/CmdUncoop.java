@@ -13,6 +13,7 @@ import com.bgsoftware.superiorskyblock.core.messages.Message;
 import com.bgsoftware.superiorskyblock.island.IslandUtils;
 import com.bgsoftware.superiorskyblock.island.privilege.IslandPrivileges;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -91,8 +92,16 @@ public class CmdUncoop implements IPermissibleCommand {
 
     @Override
     public List<String> tabComplete(SuperiorSkyblockPlugin plugin, SuperiorPlayer superiorPlayer, Island island, String[] args) {
-        return args.length == 2 ? CommandTabCompletes.getOnlinePlayers(plugin, args[1],
-                plugin.getSettings().isTabCompleteHideVanished(), island::isCoop) : Collections.emptyList();
+        if (args.length != 2)
+            return Collections.emptyList();
+
+        List<String> coopNames = new ArrayList<>();
+        for (SuperiorPlayer coopPlayer : island.getCoopPlayers()) {
+            if (coopPlayer != null && coopPlayer.getName() != null) {
+                coopNames.add(coopPlayer.getName());
+            }
+        }
+        return CommandTabCompletes.getCustomComplete(args[1], coopNames);
     }
 
 }

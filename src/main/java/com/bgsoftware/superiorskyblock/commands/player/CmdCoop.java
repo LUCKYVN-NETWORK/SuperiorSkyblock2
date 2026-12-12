@@ -96,6 +96,13 @@ public class CmdCoop implements IPermissibleCommand {
             return;
         }
 
+        int maxCoopIslands = plugin.getSettings().getMaxCoopIslands();
+        if (maxCoopIslands >= 0 && targetPlayer.getCoopIslands().size() >= maxCoopIslands) {
+            Message.CUSTOM.send(superiorPlayer, "&cNgười chơi &e" + targetPlayer.getName()
+                    + " &cđã đạt giới hạn số đảo Co-op tối đa (&e" + maxCoopIslands + "&c).", true);
+            return;
+        }
+
         if (!PluginEventsFactory.callIslandCoopPlayerEvent(island, superiorPlayer, targetPlayer))
             return;
 

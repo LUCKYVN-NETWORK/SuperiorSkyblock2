@@ -157,6 +157,12 @@ public class SQLDatabase {
                 new Column("join_time", "BIGINT")
         );
 
+        DBSession.createTable("islands_coops",
+                new Column("island", "UUID"),
+                new Column("player", "UUID"),
+                new Column("coop_time", "BIGINT")
+        );
+
         DBSession.createTable("islands_missions",
                 new Column("island", "UUID"),
                 new Column("name", "LONG_UNIQUE_TEXT"),

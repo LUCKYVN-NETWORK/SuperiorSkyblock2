@@ -180,6 +180,7 @@ public class DataManager extends Manager {
 
         IslandsDeserializer.deserializeIslandHomes(islandsLoader, databaseCache);
         IslandsDeserializer.deserializeMembers(islandsLoader, databaseCache);
+        IslandsDeserializer.deserializeCoops(islandsLoader, databaseCache);
         IslandsDeserializer.deserializeBanned(islandsLoader, databaseCache);
         IslandsDeserializer.deserializePlayerPermissions(islandsLoader, databaseCache);
         IslandsDeserializer.deserializeRolePermissions(islandsLoader, databaseCache);

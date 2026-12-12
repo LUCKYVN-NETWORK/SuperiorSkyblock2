@@ -107,6 +107,10 @@ public class PlaceholdersServiceImpl implements PlaceholdersService, IService {
                             Formatters.BOOLEAN_FORMATTER.format(superiorPlayer.hasAdminSpyEnabled(), superiorPlayer.getUserLocale()))
                     .put("chat_state", superiorPlayer ->
                             Formatters.CAPITALIZED_FORMATTER.format(superiorPlayer.getChatState().getName()))
+                    .put("coop_islands_count", superiorPlayer ->
+                            superiorPlayer.getCoopIslands().size() + "")
+                    .put("total_islands", superiorPlayer ->
+                            ((superiorPlayer.hasIsland() ? 1 : 0) + superiorPlayer.getCoopIslands().size()) + "")
                     .put("disbands", superiorPlayer ->
                             superiorPlayer.getDisbands() + "")
                     .put("fly", superiorPlayer ->

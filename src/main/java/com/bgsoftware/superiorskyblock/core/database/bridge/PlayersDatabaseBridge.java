@@ -169,6 +169,7 @@ public class PlayersDatabaseBridge {
             playersReplacer.updateObject("islands_player_permissions", playerFilter, playerColumn);
             playersReplacer.updateObject("islands_ratings", playerFilter, playerColumn);
             playersReplacer.updateObject("islands_visitors", playerFilter, playerColumn);
+            playersReplacer.updateObject("islands_coops", playerFilter, playerColumn);
 
             if (newPlayer.hasIsland()) {
                 playersReplacer.updateObject("islands", createFilter("owner", originalPlayer),
@@ -199,6 +200,7 @@ public class PlayersDatabaseBridge {
         playersReplacer.deleteObject("islands_player_permissions", playerFilter);
         playersReplacer.deleteObject("islands_ratings", playerFilter);
         playersReplacer.deleteObject("islands_visitors", playerFilter);
+        playersReplacer.deleteObject("islands_coops", playerFilter);
 
         if (superiorPlayer.hasIsland()) {
             playersReplacer.deleteObject("islands", createFilter("owner", superiorPlayer));

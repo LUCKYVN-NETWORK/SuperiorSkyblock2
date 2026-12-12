@@ -5,6 +5,7 @@ import com.bgsoftware.superiorskyblock.api.menu.view.MenuView;
 import com.bgsoftware.superiorskyblock.core.collections.CollectionsFactory;
 import com.bgsoftware.superiorskyblock.core.collections.view.Int2ObjectMapView;
 import com.bgsoftware.superiorskyblock.core.menu.button.click.ButtonClickContextImpl;
+import com.bgsoftware.superiorskyblock.core.menu.impl.internal.PlayerIslandsMenu;
 import com.bgsoftware.superiorskyblock.core.menu.impl.internal.StackedBlocksDepositMenu;
 import com.bgsoftware.superiorskyblock.core.threads.BukkitExecutor;
 import com.bgsoftware.superiorskyblock.platform.event.GameEvent;
@@ -44,7 +45,8 @@ public class MenusListener extends AbstractGameEventListener {
         ItemStack clickedItem = e.getArgs().bukkitEvent.getCurrentItem();
         Inventory inventory = e.getArgs().bukkitEvent.getClickedInventory();
 
-        if (clickedItem != null && inventory != null && inventory.getHolder() instanceof MenuView) {
+        if (clickedItem != null && inventory != null
+                && (inventory.getHolder() instanceof MenuView || inventory.getHolder() instanceof PlayerIslandsMenu)) {
             int entityId = e.getArgs().bukkitEvent.getWhoClicked().getEntityId();
             latestClickedItem.put(entityId, clickedItem);
             BukkitExecutor.sync(() -> latestClickedItem.remove(entityId), 20L);
@@ -86,6 +88,11 @@ public class MenusListener extends AbstractGameEventListener {
             }
         } else if (inventoryHolder instanceof StackedBlocksDepositMenu) {
             ((StackedBlocksDepositMenu) inventoryHolder).onInteract(e.getArgs().bukkitEvent);
+        } else if (inventoryHolder instanceof PlayerIslandsMenu) {
+            e.setCancelled();
+            if (clickedInventory.equals(topInventory)) {
+                ((PlayerIslandsMenu) inventoryHolder).onClick(e.getArgs().bukkitEvent);
+            }
         }
     }
 

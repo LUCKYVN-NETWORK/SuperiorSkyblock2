@@ -89,6 +89,7 @@ public class IslandBuilderImpl implements Island.Builder {
     public final KeyMap<BigInteger> entityCounts = KeyMaps.createArrayMap(KeyIndicator.ENTITY_TYPE);
     public final EnumerateMap<Dimension, WorldPosition> islandHomes = new EnumerateMap<>(Dimension.values());
     public final List<SuperiorPlayer> members = new LinkedList<>();
+    public final List<SuperiorPlayer> coopPlayers = new LinkedList<>();
     public final List<SuperiorPlayer> bannedPlayers = new LinkedList<>();
     public final Map<SuperiorPlayer, PlayerPrivilegeNode> playerPermissions = new LinkedHashMap<>();
     public final Map<IslandPrivilege, Integer> rolePermissions = new LinkedHashMap<>();
@@ -388,6 +389,12 @@ public class IslandBuilderImpl implements Island.Builder {
     @Override
     public List<SuperiorPlayer> getIslandMembers() {
         return Collections.unmodifiableList(this.members);
+    }
+
+    public IslandBuilderImpl addCoopPlayer(SuperiorPlayer superiorPlayer) {
+        Preconditions.checkNotNull(superiorPlayer, "superiorPlayer parameter cannot be null.");
+        this.coopPlayers.add(superiorPlayer);
+        return this;
     }
 
     @Override

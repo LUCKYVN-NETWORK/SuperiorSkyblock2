@@ -235,6 +235,9 @@ public class SettingsContainer {
     public final long recalcTaskTimeout;
     public final boolean autoLanguageDetection;
     public final boolean autoUncoopWhenAlone;
+    public final boolean persistentCoops;
+    public final int maxCoopIslands;
+    public final boolean allowInviteAsCoop;
     public final TopIslandMembersSorting islandTopMembersSorting;
     public final int bossBarLimit;
     public final boolean deleteUnsafeWarps;
@@ -610,6 +613,9 @@ public class SettingsContainer {
         recalcTaskTimeout = config.getLong("recalc-task-timeout");
         autoLanguageDetection = config.getBoolean("auto-language-detection", true);
         autoUncoopWhenAlone = config.getBoolean("auto-uncoop-when-alone", false);
+        persistentCoops = config.getBoolean("persistent-coops", true);
+        maxCoopIslands = config.getInt("max-coop-islands", 1);
+        allowInviteAsCoop = config.getBoolean("allow-invite-as-coop", true);
         islandTopMembersSorting = Optional.ofNullable(EnumHelper.getEnum(TopIslandMembersSorting.class,
                         config.getString("island-top-members-sorting").toUpperCase(Locale.ENGLISH)))
                 .orElse(TopIslandMembersSorting.NAMES);

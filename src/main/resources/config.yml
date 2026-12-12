@@ -933,6 +933,15 @@ auto-language-detection: true
 # Automatically uncoop players when there are no island members left online that can remove uncoop players.
 auto-uncoop-when-alone: false
 
+# Persist co-op memberships in the database across player quits and server restarts (SkyGoat multi-island).
+persistent-coops: true
+
+# Maximum number of extra co-op islands a single player can belong to at once (-1 = unlimited).
+max-coop-islands: 1
+
+# Allow players who already own/belong to an island to accept /is invite as a persistent co-op member.
+allow-invite-as-coop: true
+
 # The way members of islands will be sorted in top islands when using the {4} placeholder.
 # The followings are available:
 # NAMES - Sort members by their names.

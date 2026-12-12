@@ -191,11 +191,13 @@ public class PlayersListener extends AbstractGameEventListener {
             return;
         }
 
-        // Removing coop status from other islands.
-        for (Island coopIsland : superiorPlayer.getCoopIslands()) {
-            if (PluginEventsFactory.callIslandUncoopPlayerEvent(coopIsland, null, superiorPlayer, IslandUncoopPlayerEvent.UncoopReason.SERVER_LEAVE)) {
-                coopIsland.removeCoop(superiorPlayer);
-                IslandUtils.sendMessage(coopIsland, Message.UNCOOP_LEFT_ANNOUNCEMENT, Collections.emptyList(), superiorPlayer.getName());
+        // Removing coop status from other islands (only when co-op persistence is disabled).
+        if (!plugin.getSettings().isPersistentCoops()) {
+            for (Island coopIsland : superiorPlayer.getCoopIslands()) {
+                if (PluginEventsFactory.callIslandUncoopPlayerEvent(coopIsland, null, superiorPlayer, IslandUncoopPlayerEvent.UncoopReason.SERVER_LEAVE)) {
+                    coopIsland.removeCoop(superiorPlayer);
+                    IslandUtils.sendMessage(coopIsland, Message.UNCOOP_LEFT_ANNOUNCEMENT, Collections.emptyList(), superiorPlayer.getName());
+                }
             }
         }
 

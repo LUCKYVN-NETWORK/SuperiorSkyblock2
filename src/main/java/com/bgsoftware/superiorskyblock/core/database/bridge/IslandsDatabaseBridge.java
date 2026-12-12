@@ -78,6 +78,27 @@ public class IslandsDatabaseBridge {
         });
     }
 
+    public static void addCoopPlayer(Island island, SuperiorPlayer superiorPlayer, long addTime) {
+        runOperationIfRunning(island.getDatabaseBridge(), databaseBridge -> {
+            try (ObjectsPools.Batch<DBColumn> pool = ObjectsPools.DB_COLUMN_BATCH.obtain()) {
+                databaseBridge.insertObject("islands_coops",
+                        pool.obtain().withNameAndValue("island", island.getUniqueId().toString()),
+                        pool.obtain().withNameAndValue("player", superiorPlayer.getUniqueId().toString()),
+                        pool.obtain().withNameAndValue("coop_time", addTime)
+                );
+            }
+        });
+    }
+
+    public static void removeCoopPlayer(Island island, SuperiorPlayer superiorPlayer) {
+        runOperationIfRunning(island.getDatabaseBridge(), databaseBridge -> {
+            try (ObjectsPools.Batch<DBColumn> pool = ObjectsPools.DB_COLUMN_BATCH.obtain()) {
+                databaseBridge.deleteObject("islands_coops",
+                        createFilter(pool, "island", island, pool.obtain().withNameAndValue("player", superiorPlayer.getUniqueId().toString())));
+            }
+        });
+    }
+
     public static void saveMemberRole(Island island, SuperiorPlayer superiorPlayer) {
         runOperationIfRunning(island.getDatabaseBridge(), databaseBridge -> {
             try (ObjectsPools.Batch<DBColumn> pool = ObjectsPools.DB_COLUMN_BATCH.obtain()) {
@@ -844,6 +865,7 @@ public class IslandsDatabaseBridge {
                 databaseBridge.deleteObject("islands_homes", islandFilter);
             if (!island.getIslandMembers(false).isEmpty())
                 databaseBridge.deleteObject("islands_members", islandFilter);
+            databaseBridge.deleteObject("islands_coops", islandFilter);
             if (!island.getCompletedMissions().isEmpty())
                 databaseBridge.deleteObject("islands_missions", islandFilter);
             if (!island.getPlayerPermissions().isEmpty())
