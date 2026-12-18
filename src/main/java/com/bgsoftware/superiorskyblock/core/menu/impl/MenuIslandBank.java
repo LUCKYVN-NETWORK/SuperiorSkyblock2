@@ -17,6 +17,7 @@ import com.bgsoftware.superiorskyblock.core.menu.button.impl.BankCustomDepositBu
 import com.bgsoftware.superiorskyblock.core.menu.button.impl.BankCustomWithdrawButton;
 import com.bgsoftware.superiorskyblock.core.menu.button.impl.BankDepositButton;
 import com.bgsoftware.superiorskyblock.core.menu.button.impl.BankWithdrawButton;
+import com.bgsoftware.superiorskyblock.core.menu.button.impl.BankTopDepositorsButton;
 import com.bgsoftware.superiorskyblock.core.menu.button.impl.OpenBankLogsButton;
 import com.bgsoftware.superiorskyblock.core.menu.view.impl.IslandMenuView;
 import com.bgsoftware.superiorskyblock.core.menu.view.args.IslandViewArgs;
@@ -94,6 +95,9 @@ public class MenuIslandBank extends AbstractMenu<IslandMenuView, IslandViewArgs>
 
         patternBuilder.mapButtons(MenuParserImpl.getInstance().parseButtonSlots(cfg, "balance", menuSlotsMap),
                 new BankBalanceButton.Builder());
+
+        patternBuilder.mapButtons(MenuParserImpl.getInstance().parseButtonSlots(cfg, "top-depositors", menuSlotsMap),
+                new BankTopDepositorsButton.Builder());
 
         patternBuilder.mapButtons(MenuParserImpl.getInstance().parseButtonSlots(cfg, "logs", menuSlotsMap),
                 new OpenBankLogsButton.Builder());

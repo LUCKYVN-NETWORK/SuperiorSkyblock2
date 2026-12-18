@@ -5,134 +5,73 @@
 ##                                                  ##
 ######################################################
 
-title: '&lIsland Bank'
+title: '&2&lKho Bạc Đảo'
 previous-menu: true
 
+# Bố cục gọn: Gửi tiền | Số dư (giữa) | Rút tiền, Top người gửi nằm phía trên số dư.
 pattern:
-  - '= - @ @ @ @ @ - ='
-  - '- @ ! @ @ @ % @ -'
-  - '@ # @ @ * @ @ ^ @'
-  - '- @ $ @ @ @ & @ -'
-  - '= - @ @ ~ @ @ - ='
+  - '# # # # # # # # #'
+  - '# # # # T # # # #'
+  - '# # D # * # W # #'
+  - '# # # # # # # # #'
 
 balance: '*'
-logs: '~'
+top-depositors: 'T'
 
 items:
-  '!':
-    type: LIME_STAINED_GLASS_PANE
-    name: '&aDeposit Half Money'
-    lore:
-      - '&7Deposit half of your money into the bank.'
-    bank-action:
-      deposit: 50.0
   '#':
-    type: LIME_STAINED_GLASS_PANE
-    name: '&aDeposit Money'
+    type: BLACK_STAINED_GLASS_PANE
+    name: '&f '
+  'D':
+    type: PLAYER_HEAD
+    skull: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYjA1NmJjMTI0NGZjZmY5OTM0NGYxMmFiYTQyYWMyM2ZlZTZlZjZlMzM1MWQyN2QyNzNjMTU3MjUzMWYifX19
+    name: '&a&lGỬI TIỀN'
     lore:
-      - '&7Deposit money into the bank.'
+      - '&7Bấm để nhập số tiền muốn gửi'
+      - '&7vào kho bạc của đảo.'
     bank-action:
       deposit: 0.0
-  '$':
-    type: LIME_STAINED_GLASS_PANE
-    name: '&aDeposit All Money'
+  'W':
+    type: PLAYER_HEAD
+    skull: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNGU0YjhiOGQyMzYyYzg2NGUwNjIzMDE0ODdkOTRkMzI3MmE2YjU3MGFmYmY4MGMyYzViMTQ4Yzk1NDU3OWQ0NiJ9fX0=
+    name: '&c&lRÚT TIỀN'
     lore:
-      - '&7Deposit all of your money into the bank.'
-    bank-action:
-      deposit: 100.0
-  '%':
-    type: RED_STAINED_GLASS_PANE
-    name: '&aWithdraw Half Money'
-    lore:
-      - '&7Withdraw half of the money from the bank.'
-    bank-action:
-      withdraw: 50.0
-  '^':
-    type: RED_STAINED_GLASS_PANE
-    name: '&aWithdraw Money'
-    lore:
-      - '&7Withdraw money from the bank.'
+      - '&7Bấm để nhập số tiền muốn rút'
+      - '&7từ kho bạc của đảo.'
     bank-action:
       withdraw: 0.0
-  '&':
-    type: RED_STAINED_GLASS_PANE
-    name: '&aWithdraw All Money'
-    lore:
-      - '&7Withdraw all of the money from the bank.'
-    bank-action:
-      withdraw: 100.0
   '*':
-    type: PAPER
-    name: '&6Balance'
+    type: GOLD_INGOT
+    name: '&6&lSỐ DƯ KHO BẠC'
     lore:
-      - '&7Your bank currently has ${2}'
-      - '&7Next interest on {7}'
-  '=':
-    type: EMERALD_BLOCK
-    name: '&f '
-  '-':
-    type: EMERALD
-    name: '&f '
-  '~':
-    type: EXPERIENCE_BOTTLE
-    name: '&6Transaction Logs'
+      - ''
+      - '&7Hiện có: &a${2}'
+      - ''
+  'T':
+    type: PLAYER_HEAD
+    name: '&e&lTOP NGƯỜI GỬI TIỀN'
+    lore:
+      - '&7Những người đã gửi nhiều nhất'
+      - '&7vào kho bạc của đảo:'
+      - ''
+      - '{top}'
 
 sounds:
-  '!':
+  'D':
     success-sound:
       type: ENTITY_EXPERIENCE_ORB_PICKUP
-      volume: 0.2
-      pitch: 0.2
+      volume: 0.5
+      pitch: 1.0
     fail-sound:
       type: BLOCK_ANVIL_PLACE
-      volume: 0.2
-      pitch: 0.2
-  '#':
+      volume: 0.5
+      pitch: 0.8
+  'W':
     success-sound:
       type: ENTITY_EXPERIENCE_ORB_PICKUP
-      volume: 0.2
-      pitch: 0.2
+      volume: 0.5
+      pitch: 1.0
     fail-sound:
       type: BLOCK_ANVIL_PLACE
-      volume: 0.2
-      pitch: 0.2
-  '$':
-    success-sound:
-      type: ENTITY_EXPERIENCE_ORB_PICKUP
-      volume: 0.2
-      pitch: 0.2
-    fail-sound:
-      type: BLOCK_ANVIL_PLACE
-      volume: 0.2
-      pitch: 0.2
-  '%':
-    success-sound:
-      type: ENTITY_EXPERIENCE_ORB_PICKUP
-      volume: 0.2
-      pitch: 0.2
-    fail-sound:
-      type: BLOCK_ANVIL_PLACE
-      volume: 0.2
-      pitch: 0.2
-  '^':
-    success-sound:
-      type: ENTITY_EXPERIENCE_ORB_PICKUP
-      volume: 0.2
-      pitch: 0.2
-    fail-sound:
-      type: BLOCK_ANVIL_PLACE
-      volume: 0.2
-      pitch: 0.2
-  '&':
-    success-sound:
-      type: ENTITY_EXPERIENCE_ORB_PICKUP
-      volume: 0.2
-      pitch: 0.2
-    fail-sound:
-      type: BLOCK_ANVIL_PLACE
-      volume: 0.2
-      pitch: 0.2
-  '~':
-    type: ENTITY_EXPERIENCE_ORB_PICKUP
-    volume: 0.2
-    pitch: 0.2
+      volume: 0.5
+      pitch: 0.8
